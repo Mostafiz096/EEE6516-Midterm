@@ -1,16 +1,30 @@
-# EEE 6516 midterm assignment: complete one-click reproducibility script.
-# Copyright (c) 2026 Sajid Muhaimin Choudhury. All rights reserved.
-#
-# Keep eee6516_helpers.py in the same folder; do not edit the helper file.
-# Run Tasks 1-4 with one command: python assignment_skeleton.py
-#
-# The original skeleton functions are all retained:
-# build_circuit, predictions, exact_check, sampled_run,
-# error_against_shots, noise_study, and main.
-#
-# Task 3 and Task 4 functions from the separate scripts are integrated below.
-# Qubit strings printed by eee6516_helpers are in textbook order:
-# qubit 0 is the LEFTMOST bit.
+# Automatically install missing dependencies
+import importlib.util
+import subprocess
+import sys
+
+REQUIRED_PACKAGES = {
+    "numpy": "numpy",
+    "matplotlib": "matplotlib",
+    "qiskit": "qiskit==2.5.2",
+    "qiskit_aer": "qiskit-aer==0.17.2",
+    "pylatexenc": "pylatexenc",
+}
+
+missing = [
+    package
+    for module, package in REQUIRED_PACKAGES.items()
+    if importlib.util.find_spec(module) is None
+]
+
+if missing:
+    print("Installing missing packages:", missing)
+    subprocess.check_call([
+        sys.executable, "-m", "pip", "install", *missing
+    ])
+
+print("All required packages are available.")
+
 
 from pathlib import Path
 import csv
@@ -26,9 +40,9 @@ from qiskit.quantum_info import Statevector, partial_trace
 import eee6516_helpers as hp
 
 
-# ---------------------------------------------------------------------
-# 1. PERSONAL PARAMETERS (copied from the issued parameter table)
-# ---------------------------------------------------------------------
+
+# PERSONAL PARAMETERS 
+
 
 STUDENT_ID = "0426062361"
 FAMILY = "T"                            # T = teleportation
@@ -41,7 +55,7 @@ SHOTS = 4000
 SEED = 83163
 P_ERR = 0.02
 
-# Keep the original Task 3 and Task 4 seed sequence.
+#for task 3 and 4
 INITIAL_SEED = SEED
 TASK3_SEEDS = {
     "Z": INITIAL_SEED,
@@ -64,7 +78,6 @@ NOISE_RATES = [
     2 * P_ERR,
 ]
 
-# Analytic predictions for the assigned input state.
 THETA = PARAMS["theta"]
 PHI = PARAMS["phi"]
 Z_PREDICTED = float(np.cos(THETA))
@@ -73,14 +86,12 @@ Y_PREDICTED = float(np.sin(THETA) * np.sin(PHI))
 P0_PREDICTED = float(np.cos(THETA / 2) ** 2)
 P1_PREDICTED = float(np.sin(THETA / 2) ** 2)
 
-# All generated figures and CSV files are saved beside this script.
+
 OUTPUT_DIR = Path(__file__).resolve().parent
 
 
-# ---------------------------------------------------------------------
-# 2. TASK 2: MAIN TELEPORTATION CIRCUIT (original skeleton function)
-# ---------------------------------------------------------------------
 
+# MAIN TELEPORTATION CIRCUIT
 def build_circuit(measure=True):
     """Build the teleportation circuit for the assigned Phi- Bell pair."""
 
@@ -180,9 +191,8 @@ def save_task2_circuit_figures():
     return saved_paths
 
 
-# ---------------------------------------------------------------------
-# 3. TASK 1: ANALYTIC / HAND PREDICTIONS (original skeleton function)
-# ---------------------------------------------------------------------
+
+# ANALYTIC / HAND PREDICTIONS 
 
 def predictions():
     """Print the analytic predictions for the assigned teleportation state."""
@@ -234,9 +244,7 @@ def predictions():
     }
 
 
-# ---------------------------------------------------------------------
-# 4. TASK 2: EXACT STATEVECTOR VERIFICATION (original skeleton function)
-# ---------------------------------------------------------------------
+# EXACT STATEVECTOR VERIFICATION 
 
 def exact_check():
     """Verify Alice's Bell outcomes and Bob's reduced state using Statevector."""
@@ -314,10 +322,7 @@ def exact_check():
     }
 
 
-# ---------------------------------------------------------------------
-# 5. TASK 3: CIRCUIT BUILDER FOR Z, X AND CHECK-BIT MEASUREMENTS
-#    (integrated from task3_all.py)
-# ---------------------------------------------------------------------
+# CIRCUIT BUILDER FOR Z, X AND CHECK-BIT MEASUREMENTS
 
 def make_task3_circuit(mode):
     """Build the teleportation circuit with Bob's requested final measurement."""
@@ -349,10 +354,7 @@ def make_task3_circuit(mode):
     return qc
 
 
-# ---------------------------------------------------------------------
-# 6. TASK 3: COMMON FUNCTION FOR ALICE'S BELL OUTCOMES
-#    (integrated from task3_all.py)
-# ---------------------------------------------------------------------
+# COMMON FUNCTION FOR ALICE'S BELL OUTCOMES
 
 def print_bell_results(counts, shots):
     """Print the four Bell-outcome counts, frequencies and standard errors."""
@@ -374,10 +376,8 @@ def print_bell_results(counts, shots):
     return bell_counts
 
 
-# ---------------------------------------------------------------------
-# 7. TASK 3: RUN 1 - Z-BASIS MEASUREMENT
-#    (integrated from task3_all.py / task3_run1.py)
-# ---------------------------------------------------------------------
+# RUN 1 - Z-BASIS MEASUREMENT
+
 
 def run_z():
     """Run Bob's Z-basis measurement using the first Task 3 seed."""
@@ -419,10 +419,8 @@ def run_z():
     }
 
 
-# ---------------------------------------------------------------------
-# 8. TASK 3: RUN 2 - X-BASIS MEASUREMENT
-#    (integrated from task3_all.py / task3_run2.py)
-# ---------------------------------------------------------------------
+#  RUN 2 - X-BASIS MEASUREMENT
+
 
 def run_x():
     """Run Bob's X-basis measurement using the second Task 3 seed."""
@@ -464,10 +462,8 @@ def run_x():
     }
 
 
-# ---------------------------------------------------------------------
-# 9. TASK 3: RUN 3 - CHECK-BIT MEASUREMENT
-#    (integrated from task3_all.py / task3_run3.py)
-# ---------------------------------------------------------------------
+# RUN 3 - CHECK-BIT MEASUREMENT
+
 
 def run_check():
     """Run the check-bit measurement using the third Task 3 seed."""
@@ -520,10 +516,7 @@ def run_check():
     }
 
 
-# ---------------------------------------------------------------------
-# 10. TASK 3: RUN THE THREE MEASUREMENTS
-#     (original skeleton function)
-# ---------------------------------------------------------------------
+# RUN THE THREE MEASUREMENTS
 
 def sampled_run():
     """Run the Z, X and check-bit simulations at SHOTS using fixed seeds."""
@@ -540,10 +533,7 @@ def sampled_run():
     return results
 
 
-# ---------------------------------------------------------------------
-# 11. TASK 3: ERROR AGAINST NUMBER OF SHOTS
-#     (integrated from task3_all.py)
-# ---------------------------------------------------------------------
+# ERROR AGAINST NUMBER OF SHOTS
 
 def error_against_N():
     """Run N=100, 1000, 10000 and save the sampling-error graph."""
@@ -637,9 +627,6 @@ def error_against_N():
     return result_rows
 
 
-# ---------------------------------------------------------------------
-# 12. TASK 3: ORIGINAL SKELETON FUNCTION NAME
-# ---------------------------------------------------------------------
 
 def error_against_shots():
     """Original skeleton entry point for the Task 3 error-vs-shots study."""
@@ -647,10 +634,8 @@ def error_against_shots():
     return error_against_N()
 
 
-# ---------------------------------------------------------------------
-# 13. TASK 4: CHECK-BIT CIRCUIT
-#     (function retained from task4_noise.py)
-# ---------------------------------------------------------------------
+# TASK 4: CHECK-BIT CIRCUIT
+
 
 def build_check_circuit():
     """
@@ -666,10 +651,7 @@ def build_check_circuit():
     return make_task3_circuit("CHECK")
 
 
-# ---------------------------------------------------------------------
-# 14. TASK 4: NOISE STUDY
-#     (original skeleton function; logic integrated from task4_noise.py)
-# ---------------------------------------------------------------------
+# TASK 4: NOISE STUDY
 
 def noise_study():
     """Run the four required noise rates; save CSV and fidelity-vs-noise plot."""
@@ -773,11 +755,6 @@ def noise_study():
     return rows
 
 
-# ---------------------------------------------------------------------
-# 15. OPTIONAL TASK-SPECIFIC ENTRY POINTS
-#     The separate scripts had their own main() functions. They are
-#     retained under unique names so the skeleton's main() stays intact.
-# ---------------------------------------------------------------------
 
 def task3_main():
     """Optional Task 3-only entry point."""
@@ -810,9 +787,8 @@ def task4_main():
     return noise_study()
 
 
-# ---------------------------------------------------------------------
-# 16. MASTER ENTRY POINT (original skeleton main function)
-# ---------------------------------------------------------------------
+# MASTER ENTRY POINT (original skeleton main function)
+
 
 def main():
     """Run Tasks 1-4 in order and regenerate all report numbers and figures."""
